@@ -121,4 +121,14 @@ Com a cópia nova: 18 etapas e todas as conferências verdes, em ~10 min. A tela
 
 O `MigracaoTests` usa a cópia fixa da 9.1 (`C:\Project\backup\DBMAIS-9.1.FDB`), porque confere as contagens do aceite.
 
+### Conferência com a cópia do dia (26/11/2026)
+Migração M-01→M-18 do `C:\Project\Laboratorio\DBMAIS.FDB` atual (a cópia de 29/10/2026) num banco temporário `lc_teste_*_mig`, apagado no fim: **18 etapas e todas as conferências verdes, em 10 min 08 s**.
+- 1.217 entidades, 11.517 propostas, 55.710 amostras, 224.257 registros de resultados e 225.548 de boletins.
+- 55.698 números de amostra idênticos aos do legado; 12 ficam fora da `VW_LAB_HIST_AMOSTRA` do legado e não podem ser comparados (anomalia da M-14).
+- Numeração continua depois do legado: em 2026, última amostra 6.158 e última proposta 10.185; pedido de venda 8.676.
+- 6.457 pedidos concluídos; 1.713 com todos os boletins emitidos e item recebido abaixo do contratado ficam em execução (anomalia da M-17).
+- 4.356 anomalias, a maioria nas propostas (M-11: 2.048) e nos resultados (M-16: 1.171) — revisar com o laboratório (pendência 39).
+
+Como repetir: trocar a constante `Fdb` do `MigracaoTests` só localmente para o `DBMAIS.FDB` e rodar `--filter "FullyQualifiedName~MigracaoTests.Migra_cadastros"`. O teste termina "com falha" nas contagens fixas da 9.1 (linha das entidades); as conferências vêm antes, então essa falha indica que todas passaram. Detalhes de memória e de como rodar em [P26 §4](../processos/P26-testes-ponta-a-ponta.md#4-como-rodar).
+
 **Status:** ✅ M-01…M-18 prontas (3.5, 4.1 e 5.1), numa execução só; ajustadas para a cópia nova do legado (30/10/2026).

@@ -41,8 +41,11 @@ Os testes de serviço e os testes HTTP (`WebApplicationFactory`) provam regras, 
 ## 4. Como rodar
 ```powershell
 dotnet test tests/LabControl.Tests --filter "FullyQualifiedName~Navegador"   # só os de navegador (~6 min)
-dotnet test tests/LabControl.Tests                                            # suíte inteira (296 testes, ~3 min em 29/10/2026)
+dotnet test tests/LabControl.Tests                                            # suíte inteira (343 testes, 4 min 35 s em 26/11/2026)
+dotnet test tests/LabControl.Tests --filter "FullyQualifiedName~LabControl.Tests.MigracaoTests"   # só a migração (3 testes, ~3 min)
 ```
+> **`MigracaoTests` sozinho (corrigido em 26/11/2026):** rodado só ele, o banco base da execução não existia; a validação falhava e o banco `_mig` ficava para trás quando o teste falhava. Agora a classe prepara o banco base no `InitializeAsync`, a validação cria a própria empresa e o `DisposeAsync` apaga `_mig` e `_inst` mesmo quando o teste falha.
+> **Migração com a cópia do dia** (~10 min, 55.710 amostras): com pouca memória o Claude Code interrompe comandos longos em segundo plano. Rode num processo separado (`Start-Process powershell -File <script>`) ou inicie o Claude Code com `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`. No PowerShell 5.1, não grave a saída com `2>&1 | Out-File` sob `$ErrorActionPreference = 'Stop'`: a 1ª linha do stderr interrompe o script e a mensagem do erro se perde — use `cmd /c "dotnet test ... > arquivo 2>&1"`.
 > **Pendência 18 resolvida na 3.6 (23/10/2026):** o `MigracaoTests` (migração real, ~5 min de carga) rodava em paralelo com os outros e 16 testes estouravam 30 s esperando lock ao criar a empresa de teste. Agora ele está na coleção `ColecaoMigracao` (`DisableParallelization = true`): o xUnit o roda sozinho, depois das demais. Suíte inteira de uma vez: 186/186 em 17 min.
 > Com 8 GB de RAM, feche o Chrome antes: com pouca memória livre o Claude Code chegou a interromper a suíte.
 Requisitos: Microsoft Edge instalado; MySQL local com o user-secret da connection string (cada execução cria um banco temporário `lc_teste_*` pelos scripts e o apaga no fim — decisão do usuário, 30/10/2026: o único banco permanente é o `LabControlDB`). O app de desenvolvimento (`dotnet run`) **não** pode estar rodando durante o build dos testes (trava o `LabControl.exe`).

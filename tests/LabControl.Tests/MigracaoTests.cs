@@ -17,7 +17,7 @@ namespace LabControl.Tests;
 /// Roda na coleção <see cref="ColecaoMigracao"/>: sozinho, depois das outras (pendência 18).
 /// </summary>
 [Collection(ColecaoMigracao.Nome)]
-public class MigracaoTests(ITestOutputHelper saida)
+public class MigracaoTests(ITestOutputHelper saida) : IAsyncLifetime
 {
     private static readonly string Banco = BancoTeste.NomeBanco + "_mig";
     private const string Fdb = @"C:\Project\backup\DBMAIS-9.1.FDB";
@@ -126,7 +126,6 @@ public class MigracaoTests(ITestOutputHelper saida)
         // o destino agora tem dados: uma 2ª migração no mesmo banco é recusada
         var denovo = await s.ValidarAsync(Pedido());
         Assert.Contains("não está vazio", denovo.Mensagem);
-        await ApagarAsync(Banco);
     }
 
     [Fact]
@@ -185,13 +184,25 @@ public class MigracaoTests(ITestOutputHelper saida)
 
         // agora o banco tem os dados do laboratório: não é substituído de novo
         Assert.Contains("já tem cadastros ou movimentos", (await s.ValidarAsync(Pedido(banco))).Mensagem);
-        await ApagarAsync(banco);
     }
 
-    // o banco migrado é grande: apagado no fim do próprio teste, sem depender da limpeza do fim do processo
+    // o banco base desta execução existe também quando só esta classe roda (--filter): a validação o usa como
+    // "banco em uso" e a limpeza do fim do processo é registrada na preparação dele
+    public async Task InitializeAsync() => await (await BancoTeste.NovoContextoAsync()).DisposeAsync();
+
+    // o banco migrado é grande: apagado no fim de cada teste, também quando ele falha, sem depender da limpeza do fim do
+    // processo (que só é registrada quando algum teste cria o banco base)
+    public async Task DisposeAsync()
+    {
+        await ApagarAsync(Banco);
+        await ApagarAsync(BancoTeste.NomeBanco + "_inst");
+    }
+
+    // conexão sem banco escolhido: rodando só este teste (--filter), o banco base desta execução não existe
     private static async Task ApagarAsync(string banco)
     {
-        await using var con = new MySqlConnector.MySqlConnection(BancoTeste.ConnectionString);
+        await using var con = new MySqlConnector.MySqlConnection(
+            new MySqlConnector.MySqlConnectionStringBuilder(BancoTeste.ConnectionString) { Database = "" }.ConnectionString);
         await con.OpenAsync();
         await using var cmd = con.CreateCommand();
         cmd.CommandText = $"DROP DATABASE IF EXISTS `{banco}`";
@@ -207,7 +218,10 @@ public class MigracaoTests(ITestOutputHelper saida)
         Assert.Equal("BancoDestino", (await s.ValidarAsync(Pedido(banco: "x; drop"))).Campo);
         var inexistente = await s.ValidarAsync(Pedido(banco: "labcontrol_nao_existe_" + Guid.NewGuid().ToString("N")[..6]));
         Assert.Contains("recriar.ps1", inexistente.Mensagem);
-        // o banco em uso (o de testes) tem cadastros: não é substituído
+        // o banco em uso (o de testes) tem cadastros: não é substituído — a empresa garante isso sem depender das outras classes
+        var ativa = new EmpresaFixa();
+        await using (var db = await BancoTeste.NovoContextoAsync(ativa))
+            await BancoTeste.CriarEmpresaAsync(db, ativa);
         Assert.Contains("já tem cadastros ou movimentos", (await s.ValidarAsync(Pedido(banco: BancoTeste.NomeBanco))).Mensagem);
     }
 }
