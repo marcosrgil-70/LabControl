@@ -8,7 +8,7 @@
   2. executa 01_schema -> 02_funcoes_procedures -> 03_triggers -> 04_views -> 05_seed -> 06_cidades,
      trocando "LabControlDB" pelo nome do banco, e PARA no primeiro erro;
   3. confere as contagens de objetos (59 tabelas, 10 views, 9 funções,
-     27 procedures, 48 triggers, 109 permissões, 5.571 cidades);
+     27 procedures, 58 triggers, 109 permissões, 5.571 cidades);
   4. com -Empresa "<nome>": roda inicial.sql (empresa 001 com esse nome + usuário ADMINISTRADOR / senha
      Admin123, sem troca — o instalador usa no banco zerado LabControlDB); -Dev é o mesmo com a empresa
      "LABORATÓRIO (DESENVOLVIMENTO)";

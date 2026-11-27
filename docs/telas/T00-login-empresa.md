@@ -21,6 +21,7 @@
 5. Se `ProfissionalId` for nulo: aviso permanente no topo "Usuário sem profissional vinculado nesta empresa — não poderá receber amostras, lançar resultados nem gerar boletins" (essas telas exigem profissional).
 6. **Trocar empresa** (menu do usuário no topo): volta ao passo 3 sem pedir senha.
 7. **Sair**: encerra o cookie.
+8. **Sessão aberta (D-31, RN-02.17):** mudança de perfil, permissão ou vínculo vale na tela seguinte, sem novo login. Trocar a senha encerra as outras sessões do usuário e mantém a desta janela. Usuário inativado ou sem acesso à empresa volta ao login.
 
 ## Regras
 - O nome da empresa ativa e o código aparecem sempre no topo (como `lbDBEmpresaAtiva` do Delphi).

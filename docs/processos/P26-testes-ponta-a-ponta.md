@@ -41,7 +41,7 @@ Os testes de serviço e os testes HTTP (`WebApplicationFactory`) provam regras, 
 ## 4. Como rodar
 ```powershell
 dotnet test tests/LabControl.Tests --filter "FullyQualifiedName~Navegador"   # só os de navegador (~6 min)
-dotnet test tests/LabControl.Tests                                            # suíte inteira (343 testes, 4 min 35 s em 26/11/2026)
+dotnet test tests/LabControl.Tests                                            # suíte inteira (363 testes, 7 min 38 s em 26/11/2026)
 dotnet test tests/LabControl.Tests --filter "FullyQualifiedName~LabControl.Tests.MigracaoTests"   # só a migração (3 testes, ~3 min)
 ```
 > **`MigracaoTests` sozinho (corrigido em 26/11/2026):** rodado só ele, o banco base da execução não existia; a validação falhava e o banco `_mig` ficava para trás quando o teste falhava. Agora a classe prepara o banco base no `InitializeAsync`, a validação cria a própria empresa e o `DisposeAsync` apaga `_mig` e `_inst` mesmo quando o teste falha.
