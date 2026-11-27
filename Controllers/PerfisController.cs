@@ -32,7 +32,7 @@ public sealed class PerfisController(PerfilService perfis) : Controller
     {
         vm.Id = id;
         if (ModelState.IsValid && this.AplicarNoFormulario(await perfis.AlterarAsync(vm),
-                "Perfil gravado. As permissões valem a partir da próxima entrada ou troca de empresa de cada usuário."))
+                "Perfil gravado. As permissões novas já valem para os usuários do perfil, inclusive para quem está no sistema."))
             return RedirectToAction(nameof(Index));
         vm.Matriz = await perfis.MatrizAsync();
         vm.Administrador = (await perfis.CarregarAsync(id))?.Administrador ?? false;

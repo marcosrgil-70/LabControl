@@ -95,6 +95,7 @@ public sealed class EmpresaService(LabDbContext db, IEmpresaContexto ctx, Proced
         // o criador passa a ter acesso à empresa nova, com o perfil ADMINISTRADOR (aparece na escolha de empresa dele)
         if (ctx.UsuarioId is { } criador)
         {
+            await TravaUsuarios.TravarAsync(db, criador); // usuário antes do vínculo (D-31)
             // ADMIN_GLOBAL: a empresa nova ainda não é a ativa — lê o perfil sem o filtro global, com a empresa no Where
             var admin = await db.Perfis.IgnoreQueryFilters()
                 .Where(p => p.IdEmpresas == empresa.IdEmpresas && p.Nome == Administrador).Select(p => p.IdPerfis).SingleAsync();

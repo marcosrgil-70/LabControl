@@ -9,7 +9,7 @@ Documentação: [doc 11 — modelo](../../docs/banco/11-MODELO-MYSQL.md) · [doc
 |---|---|---|
 | 1 | `01_schema.sql` | `CREATE DATABASE LabControlDB` + 59 tabelas |
 | 2 | `02_funcoes_procedures.sql` | 9 funções + 27 procedures (`SP_PROXIMO_NUMERO`, `PR_AUDITAR`, `SP_GERAR_REVISAO_*`, `SP_EMITIR_BOLETIM`…) |
-| 3 | `03_triggers.sql` | 48 triggers (numeração, travas de revisão/emissão, saldo, log, contatos das entidades) |
+| 3 | `03_triggers.sql` | 58 triggers (numeração, travas de revisão/emissão, saldo, log, contatos das entidades, carimbo de segurança da sessão) |
 | 4 | `04_views.sql` | 10 views |
 | 5 | `05_seed.sql` | Brasil + 27 UFs e catálogo de 109 permissões |
 | 6 | `06_cidades.sql` | 5.571 municípios do IBGE (gerado por `tools/gerador-cidades`) |
@@ -45,7 +45,7 @@ Parâmetros: `-Banco` (padrão `LabControlDB`), `-Servidor` (`127.0.0.1`), `-Por
 O script:
 1. **apaga** o banco informado (recusa `labcontrol` — o v1 — e os bancos do sistema);
 2. roda os 5 scripts em ordem, trocando `LabControlDB` pelo nome do banco, e **para no primeiro erro**;
-3. confere as contagens (59 tabelas, 10 views, 9 funções, 27 procedures, 48 triggers, 109 permissões, 5.571 cidades) — se o schema mudou de propósito, atualize `$esperado` no script;
+3. confere as contagens (59 tabelas, 10 views, 9 funções, 27 procedures, 58 triggers, 109 permissões, 5.571 cidades) — se o schema mudou de propósito, atualize `$esperado` no script;
 4. com `-Teste`, roda `teste/roteiro_12_7.sql` e falha se alguma verificação falhar.
 
 Senha, nesta ordem: `$env:MYSQL_PWD` (ex.: CI) → a do user-secret `ConnectionStrings:LabControl` (quando o `-Usuario` é o mesmo da connection string) → pergunta no console.

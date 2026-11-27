@@ -32,14 +32,16 @@ Perfis do usuário em cada empresa (as permissões efetivas são a união dos pe
 —
 
 ## Triggers
-- —
+- [`TG_USUPERF_AI`](../triggers/TG_USUPERF_AI.md) — AFTER INSERT: Perfil dado ao usuário: soma 1 no carimbo (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
+- [`TG_USUPERF_AU`](../triggers/TG_USUPERF_AU.md) — AFTER UPDATE: Perfil do usuário trocado: soma 1 no carimbo do usuário (antigo e novo) (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
+- [`TG_USUPERF_AD`](../triggers/TG_USUPERF_AD.md) — AFTER DELETE: Perfil retirado do usuário: soma 1 no carimbo (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
 
 ## Usada por
 - **Views:** —
 - **Rotinas que alteram:** —
 - **Rotinas que leem:** —
 - **Triggers de outras tabelas que alteram:** —
-- **Triggers de outras tabelas que leem:** —
+- **Triggers de outras tabelas que leem:** [`TG_PERFIS_AU`](../triggers/TG_PERFIS_AU.md), [`TG_PERFPERM_AI`](../triggers/TG_PERFPERM_AI.md), [`TG_PERFPERM_AU`](../triggers/TG_PERFPERM_AU.md), [`TG_PERFPERM_AD`](../triggers/TG_PERFPERM_AD.md)
 
 ## Telas e processos
 - **Telas:** [T02 Usuários](../../../telas/T02-usuarios.md)
@@ -50,7 +52,7 @@ Perfis do usuário em cada empresa (as permissões efetivas são a união dos pe
 
 ## Implementação no C# (EF Core)
 - **Multiempresa:** entra no Global Query Filter por `ID_EMPRESAS` (empresa ativa) e o `SaveChanges` preenche `ID_EMPRESAS` na inclusão.
-- Permissões carregadas como claims ao escolher a empresa; trocar perfil exige novo login/troca de empresa.
+- Permissões carregadas como claims ao escolher a empresa; mudou perfil, vínculo ou permissão do perfil, a sessão aberta recarrega as claims na request seguinte pelo carimbo de segurança (D-31).
 
 ## Definição (DDL)
 ```sql

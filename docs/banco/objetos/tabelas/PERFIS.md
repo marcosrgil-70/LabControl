@@ -37,7 +37,7 @@ Perfis de acesso por empresa (ex.: ADMINISTRADOR, Recepção, Analista).
 | [`USUARIOS_PERFIS`](../tabelas/USUARIOS_PERFIS.md) | ID_PERFIS | bloqueia |
 
 ## Triggers
-- —
+- [`TG_PERFIS_AU`](../triggers/TG_PERFIS_AU.md) — AFTER UPDATE: Perfil ativado/inativado ou de outra empresa: soma 1 no carimbo de todos os usuários do perfil; nome e descrição não (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
 
 ## Usada por
 - **Views:** —

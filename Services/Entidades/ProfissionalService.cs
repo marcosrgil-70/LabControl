@@ -161,6 +161,7 @@ public sealed class ProfissionalService(LabDbContext db, IEmpresaContexto ctx, V
         var atual = await UsuarioVinculadoAsync(e.IdEntidades);
         if (atual != desejado)
         {
+            await TravaUsuarios.TravarAsync(db, atual, desejado); // os dois usuários em ordem crescente (D-31)
             if (atual is { } antigo && await vinculo.VincularAsync(antigo, Ativa, null) is { Sucesso: false } r1)
                 return Resultado.Erro(r1.Mensagem!, nameof(vm.IdUsuario));
             if (desejado is { } novo && (await vinculo.VincularAsync(novo, Ativa, e.IdEntidades)) is { Sucesso: false } r2)

@@ -110,7 +110,8 @@ CREATE TABLE USUARIOS (
   BLOQUEADO_ATE      DATETIME     NULL,
   ULTIMO_ACESSO      DATETIME     NULL,
   ID_EMPRESAS_ULTIMA INT          NULL COMMENT 'Última empresa usada (pré-seleção no login)',
-  USUCOD_LEGADO      INT          NULL COMMENT 'USUARIO.USUCOD do Firebird',
+  CARIMBO_SEGURANCA  INT          NOT NULL DEFAULT 0 COMMENT 'Somado pelos triggers quando mudam vínculos, perfis ou permissões do usuário: a sessão aberta recarrega as permissões (D-31)',
+  USUCOD_LEGADO     INT          NULL COMMENT 'USUARIO.USUCOD do Firebird',
   CRIADO_EM          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   ALTERADO_EM        DATETIME     NULL ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT UQ_USUARIOS_LOGIN UNIQUE (LOGIN)

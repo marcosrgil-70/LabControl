@@ -1,0 +1,40 @@
+# TG_USUEMP_AU
+
+Vínculo alterado (situação, profissional, padrão): soma 1 no carimbo do usuário (antigo e novo) (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
+
+**Tabela:** [`USUARIOS_EMPRESAS`](../tabelas/USUARIOS_EMPRESAS.md) · **Momento:** AFTER UPDATE · **Criticidade:** ⚪ Normal · **Script:** `Scripts/v2/03_triggers.sql`
+
+> Seções técnicas geradas a partir de `Scripts/v2/*.sql` (fonte da verdade). Mudou o script? Rode `node tools/gerador-docs/gerar.mjs` (regras de negócio ficam em `tools/gerador-docs/meta_*.mjs`).
+
+## Substitui no legado
+— (o legado lia os direitos a cada tela)
+
+## Colunas que a trigger preenche/ajusta
+- —
+
+## Validações (mensagens SQLSTATE 45000)
+- — (não recusa operações)
+
+## Variáveis de sessão
+- —
+
+## O que acessa
+- **Altera outras tabelas:** [`USUARIOS`](../tabelas/USUARIOS.md)
+- **Lê outras tabelas:** —
+- **Chama:** —
+
+## Impacto na aplicação
+- —
+
+## Telas e processos relacionados
+- **Telas:** [T02 Usuários](../../../telas/T02-usuarios.md) · [T13 Profissionais](../../../telas/T13-profissionais.md) · [T00 Login e seleção de empresa](../../../telas/T00-login-empresa.md)
+- **Processos:** [P01 Multiempresa e empresa ativa](../../../processos/P01-multiempresa.md) · [P02 Autenticação, sessão e permissões](../../../processos/P02-autenticacao-permissoes.md)
+
+## Código
+```sql
+CREATE TRIGGER TG_USUEMP_AU AFTER UPDATE ON USUARIOS_EMPRESAS FOR EACH ROW
+BEGIN
+  UPDATE USUARIOS SET CARIMBO_SEGURANCA = CARIMBO_SEGURANCA + 1, ALTERADO_EM = ALTERADO_EM
+   WHERE ID_USUARIOS IN (OLD.ID_USUARIOS, NEW.ID_USUARIOS);
+END
+```

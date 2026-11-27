@@ -39,6 +39,7 @@ public class EmpresaServiceTests(AppWeb app) : IClassFixture<AppWeb>
         while (true)
         {
             var c = string.Concat(Enumerable.Range(0, 3).Select(_ => letras[Random.Shared.Next(letras.Length)]));
+            if (c[0] == 'T') continue; // códigos fixos dos testes (TA1, TB1, T99) — ver BancoTeste.CodigoAleatorio
             if (!await db.Empresas.AnyAsync(e => e.CodEmpresa == c)) return c;
         }
     }

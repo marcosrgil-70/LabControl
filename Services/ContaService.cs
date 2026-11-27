@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using LabControl.Data;
 using LabControl.Infra;
 using LabControl.Models;
@@ -11,6 +13,9 @@ namespace LabControl.Services;
 public sealed record EmpresaDisponivel(int IdEmpresas, string Codigo, string Nome, int? ProfissionalId);
 
 public sealed record EmpresasDoUsuario(IReadOnlyList<EmpresaDisponivel> Empresas, int? PreSelecionada);
+
+/// <summary>Resultado da revalidação do cookie (<see cref="ContaService.ConferirSessaoAsync"/>).</summary>
+public enum EstadoSessao { Valida, Recarregar, Encerrar }
 
 /// <summary>
 /// Login, troca de senha e montagem da identidade (claims) por empresa — T00, docs/processos/P02-autenticacao-permissoes.md.
@@ -139,15 +144,21 @@ public sealed class ContaService(LabDbContext db, IAuditoria auditoria, TimeProv
     /// Identidade do cookie. Sem <paramref name="idEmpresa"/>: só o usuário (troca de senha / escolha de empresa).
     /// Com empresa: confere o acesso e grava empresa, profissional e permissões (união dos perfis ativos na empresa).
     /// </summary>
-    public async Task<Resultado<ClaimsPrincipal>> MontarIdentidadeAsync(int idUsuario, int? idEmpresa = null)
+    /// <param name="gravarUltima">false na recarga da sessão (D-31): a empresa não mudou e a request não grava nada.</param>
+    public async Task<Resultado<ClaimsPrincipal>> MontarIdentidadeAsync(int idUsuario, int? idEmpresa = null, bool gravarUltima = true)
     {
-        var usu = await db.Usuarios.AsNoTracking().SingleAsync(u => u.IdUsuarios == idUsuario);
+        // excluído entre a conferência da sessão e a recarga: recusa (a sessão é encerrada), sem exceção
+        if (await db.Usuarios.AsNoTracking().SingleOrDefaultAsync(u => u.IdUsuarios == idUsuario) is not { Ativo: true } usu)
+            return Resultado.Erro("Usuário não encontrado ou inativo.");
         var claims = new List<Claim>
         {
             new(LabClaims.UsuarioId, usu.IdUsuarios.ToString()),
             new(ClaimTypes.Name, usu.Nome),
             new(LabClaims.Login, usu.Login),
             new(LabClaims.Instancia, ValidarSessao.Instancia),
+            // lidos antes das permissões: um carimbo somado durante a montagem só faz a próxima request recarregar de novo
+            new(LabClaims.Carimbo, usu.CarimboSeguranca.ToString()),
+            new(LabClaims.Senha, ImpressaoSenha(usu.SenhaHash)),
         };
         if (usu.AdminGlobal) claims.Add(new(LabClaims.AdminGlobal, "1"));
         if (usu.TrocarSenha) claims.Add(new(LabClaims.TrocarSenha, "1"));
@@ -171,8 +182,9 @@ public sealed class ContaService(LabDbContext db, IAuditoria auditoria, TimeProv
                 .ToListAsync();
             claims.AddRange(permissoes.Order().Select(p => new Claim(LabClaims.Permissao, p)));
 
-            await db.Database.ExecuteSqlInterpolatedAsync(
-                $"UPDATE USUARIOS SET ID_EMPRESAS_ULTIMA = {emp} WHERE ID_USUARIOS = {idUsuario}");
+            if (gravarUltima)
+                await db.Database.ExecuteSqlInterpolatedAsync(
+                    $"UPDATE USUARIOS SET ID_EMPRESAS_ULTIMA = {emp} WHERE ID_USUARIOS = {idUsuario}");
         }
 
         var identidade = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme, ClaimTypes.Name, ClaimTypes.Role);
@@ -180,19 +192,38 @@ public sealed class ContaService(LabDbContext db, IAuditoria auditoria, TimeProv
     }
 
     /// <summary>
-    /// Sessão ainda válida? Usuário ativo, ADMIN_GLOBAL igual ao do cookie e, com empresa, acesso ainda ativo
-    /// (revalidação a cada request). ADMIN_GLOBAL retirado (ou dado) derruba a sessão: a claim vale para tudo
-    /// (inclusive para se promover de novo), então não pode sobreviver à mudança até a próxima entrada.
+    /// Impressão do hash da senha para a claim <see cref="LabClaims.Senha"/> (o cookie é cifrado; mesmo assim não
+    /// leva o hash). Qualquer troca de senha — pelo próprio usuário ou a provisória da T02 — muda a impressão.
     /// </summary>
-    public async Task<bool> SessaoValidaAsync(int idUsuario, int? idEmpresa, bool adminGlobalNoCookie)
+    public static string ImpressaoSenha(string senhaHash) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(senhaHash)))[..16];
+
+    /// <summary>
+    /// Revalidação a cada request (D-31). <see cref="EstadoSessao.Encerrar"/>: usuário inativo ou inexistente,
+    /// ADMIN_GLOBAL diferente do cookie (a claim vale para tudo, inclusive para se promover de novo), senha trocada,
+    /// cookie sem as claims de conferência ou, com empresa, acesso à empresa encerrado.
+    /// <see cref="EstadoSessao.Recarregar"/>: o carimbo do banco mudou (vínculo, perfis ou permissões) — as claims
+    /// precisam ser montadas de novo por <see cref="MontarIdentidadeAsync"/>.
+    /// </summary>
+    public async Task<EstadoSessao> ConferirSessaoAsync(ClaimsPrincipal principal)
     {
+        if (!int.TryParse(principal.FindFirst(LabClaims.UsuarioId)?.Value, out var idUsuario)
+            || !int.TryParse(principal.FindFirst(LabClaims.Carimbo)?.Value, out var carimbo)
+            || principal.FindFirst(LabClaims.Senha)?.Value is not { } senha)
+            return EstadoSessao.Encerrar;
+        var adminGlobalNoCookie = principal.FindFirst(LabClaims.AdminGlobal)?.Value == "1";
+        int? idEmpresa = int.TryParse(principal.FindFirst(LabClaims.EmpresaId)?.Value, out var e) ? e : null;
+
         var usu = await db.Usuarios.AsNoTracking().Where(u => u.IdUsuarios == idUsuario)
-            .Select(u => new { u.Ativo, u.AdminGlobal }).SingleOrDefaultAsync();
-        if (usu is not { Ativo: true } || usu.AdminGlobal != adminGlobalNoCookie) return false;
-        if (idEmpresa is not { } emp) return true;
-        return usu.AdminGlobal
-            ? await db.Empresas.AnyAsync(e => e.IdEmpresas == emp && e.Ativa)
-            : await db.UsuariosEmpresas.AnyAsync(v => v.IdUsuarios == idUsuario && v.IdEmpresas == emp && v.Ativo && v.Empresa.Ativa);
+            .Select(u => new { u.Ativo, u.AdminGlobal, u.SenhaHash, u.CarimboSeguranca }).SingleOrDefaultAsync();
+        if (usu is not { Ativo: true } || usu.AdminGlobal != adminGlobalNoCookie
+            || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(ImpressaoSenha(usu.SenhaHash)), Encoding.ASCII.GetBytes(senha)))
+            return EstadoSessao.Encerrar;
+        if (idEmpresa is { } emp && !(usu.AdminGlobal
+                ? await db.Empresas.AnyAsync(x => x.IdEmpresas == emp && x.Ativa)
+                : await db.UsuariosEmpresas.AnyAsync(v => v.IdUsuarios == idUsuario && v.IdEmpresas == emp && v.Ativo && v.Empresa.Ativa)))
+            return EstadoSessao.Encerrar;
+        return usu.CarimboSeguranca == carimbo ? EstadoSessao.Valida : EstadoSessao.Recarregar;
     }
 
     private static string Truncar(string s) => s.Length <= 60 ? s : s[..60];

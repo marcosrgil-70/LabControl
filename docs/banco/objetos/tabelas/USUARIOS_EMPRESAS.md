@@ -42,7 +42,9 @@ Notas do script: _FK para ENTIDADES_FUNCIONARIOS criada no fim do script_
 | [`USUARIOS_PERFIS`](../tabelas/USUARIOS_PERFIS.md) | ID_USUARIOS, ID_EMPRESAS | CASCADE |
 
 ## Triggers
-- —
+- [`TG_USUEMP_AI`](../triggers/TG_USUEMP_AI.md) — AFTER INSERT: Vínculo com empresa incluído: soma 1 em `USUARIOS.CARIMBO_SEGURANCA` (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
+- [`TG_USUEMP_AU`](../triggers/TG_USUEMP_AU.md) — AFTER UPDATE: Vínculo alterado (situação, profissional, padrão): soma 1 no carimbo do usuário (antigo e novo) (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
+- [`TG_USUEMP_AD`](../triggers/TG_USUEMP_AD.md) — AFTER DELETE: Vínculo excluído (os perfis da empresa saem em cascata): soma 1 no carimbo do usuário (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
 
 ## Usada por
 - **Views:** [`VW_PROFISSIONAIS`](../views/VW_PROFISSIONAIS.md)

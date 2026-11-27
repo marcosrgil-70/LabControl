@@ -160,6 +160,7 @@ public sealed partial class UsuarioService(LabDbContext db, IEmpresaContexto ctx
         }
 
         await using var tx = await db.Database.BeginTransactionAsync();
+        await TravaUsuarios.TravarAsync(db, alvo.IdUsuarios); // usuário antes dos vínculos (D-31)
         var emp = await AplicarEmpresasAsync(alvo, vm, podeDados);
         if (!emp.Sucesso) return emp;
         if (proprio && !alvo.AdminGlobal && ctx.EmpresaId is { } ativa
@@ -207,6 +208,7 @@ public sealed partial class UsuarioService(LabDbContext db, IEmpresaContexto ctx
         if (await JaGravouAsync(id)) return Resultado.Erro("Este usuário já gravou registros no sistema: inative-o em vez de excluir.");
 
         await using var tx = await db.Database.BeginTransactionAsync();
+        await TravaUsuarios.TravarAsync(db, id); // usuário antes dos vínculos (D-31)
         db.RemoveRange(await db.UsuariosPerfis.Where(p => p.IdUsuarios == id).ToListAsync());
         db.RemoveRange(await db.UsuariosEmpresas.Where(v => v.IdUsuarios == id).ToListAsync());
         db.Remove(alvo);

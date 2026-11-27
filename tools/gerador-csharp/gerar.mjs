@@ -90,6 +90,7 @@ const GERADAS = {
   LAB_RESULTADOS_PARAM: { RESULTADO_FORMATADO: 'calc', ESPECIF_FORMATADA: 'calc' },
   LAB_BOLETIM_ANALISES: { COD_BOLETIM: 'add', DT_BOLETIM: 'add' },
   LAB_RELATORIO_ENSAIO: { NR_RELATORIO: 'fixo', ANO_RELATORIO: 'fixo' },
+  USUARIOS: { CARIMBO_SEGURANCA: 'calc' }, // D-31: somado pelos triggers de vínculos/perfis/permissões
 };
 // Têm ID_EMPRESAS mas NÃO recebem o filtro da empresa ativa (docs/processos/P01-multiempresa.md):
 // EMPRESAS é global; os vínculos do usuário (global) são lidos no login/admin para todas as empresas.

@@ -28,6 +28,7 @@ public partial class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         b.Property(e => e.BloqueadoAte).HasColumnName("BLOQUEADO_ATE").HasColumnType("datetime");
         b.Property(e => e.UltimoAcesso).HasColumnName("ULTIMO_ACESSO").HasColumnType("datetime");
         b.Property(e => e.IdEmpresasUltima).HasColumnName("ID_EMPRESAS_ULTIMA");
+        b.Property(e => e.CarimboSeguranca).HasColumnName("CARIMBO_SEGURANCA").CalculadaPeloBanco();
         b.Property(e => e.UsucodLegado).HasColumnName("USUCOD_LEGADO");
         b.Property(e => e.CriadoEm).HasColumnName("CRIADO_EM").HasColumnType("datetime").PreenchidaPeloBancoNaInclusao(alteravel: false, enviar: false);
         b.Property(e => e.AlteradoEm).HasColumnName("ALTERADO_EM").HasColumnType("datetime").CalculadaPeloBanco();

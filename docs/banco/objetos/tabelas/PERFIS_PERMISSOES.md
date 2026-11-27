@@ -31,7 +31,9 @@ Permissões de cada perfil (matriz da tela de perfis).
 —
 
 ## Triggers
-- —
+- [`TG_PERFPERM_AI`](../triggers/TG_PERFPERM_AI.md) — AFTER INSERT: Permissão dada ao perfil: soma 1 no carimbo de todos os usuários do perfil (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
+- [`TG_PERFPERM_AU`](../triggers/TG_PERFPERM_AU.md) — AFTER UPDATE: Permissão do perfil trocada: soma 1 no carimbo dos usuários dos perfis antigo e novo (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
+- [`TG_PERFPERM_AD`](../triggers/TG_PERFPERM_AD.md) — AFTER DELETE: Permissão retirada do perfil: soma 1 no carimbo de todos os usuários do perfil (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442).
 
 ## Usada por
 - **Views:** —

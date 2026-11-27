@@ -35,6 +35,10 @@ public static class LabClaims
     public const string TrocarSenha = "lc:trocar_senha";
     /// <summary>Execução do app em que o login foi feito (<see cref="ValidarSessao.Instancia"/>): app reiniciado pede login de novo.</summary>
     public const string Instancia = "lc:instancia";
+    /// <summary><c>USUARIOS.CARIMBO_SEGURANCA</c> lido ao montar a identidade: mudou no banco → a sessão recarrega as claims (D-31).</summary>
+    public const string Carimbo = "lc:carimbo";
+    /// <summary>Impressão do hash da senha ao montar a identidade: a senha mudou → a sessão é encerrada (D-31).</summary>
+    public const string Senha = "lc:senha";
 }
 
 /// <summary>Lê o contexto das claims do usuário autenticado.</summary>

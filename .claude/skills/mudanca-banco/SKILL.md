@@ -30,6 +30,7 @@ Convenções:
 - Procedure com transação própria grava auditoria com `PR_AUDITAR` **dentro** da transação.
 - Número de documento só por `SP_PROXIMO_NUMERO` dentro da trigger; revisões só pelas `SP_GERAR_REVISAO_*` (`@LC_REVISAO`).
 - Travas (D-23, D-30): `UPDATE`/`DELETE` com JOIN numa rotina parte do documento com ordem e índice fixos (`STRAIGHT_JOIN` + `FORCE INDEX`); nunca `OR`/`COALESCE` na coluna que escolhe as linhas travadas. Confira com `EXPLAIN` no `LabControlDB` (volume real) **e** num banco temporário (poucos dados — é onde o plano ruim aparece).
+- Trigger que grava em **outra** tabela cria uma ordem de travas nova (filho → pai). Confira quem grava pai e filho na mesma transação na ordem inversa e fixe a ordem na aplicação. Exemplo (D-31): os triggers de `USUARIOS_EMPRESAS`/`USUARIOS_PERFIS` atualizam `USUARIOS`, então quem grava vínculo ou perfil trava antes a linha do usuário (`Infra/TravaUsuarios.cs`, `FOR UPDATE` pela chave, IDs em ordem crescente). E o comando que dispara o trigger não pode ler a tabela que o trigger grava (erro 1442): `INSERT INTO USUARIOS_EMPRESAS … SELECT … FROM USUARIOS` quebrou o `inicial.sql` — leia o ID antes numa variável.
 - Ao editar SQL por script (Node/sed), cuidado: `String.replace` do JS com `$$` no texto novo vira `$` e quebra os `END$$` — use função de substituição.
 
 ## 2. Documentar

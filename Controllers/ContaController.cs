@@ -26,6 +26,7 @@ public sealed class ContaController(ContaService conta, IEmpresaContexto context
         if (!this.AplicarNoFormulario(r)) return View(new LoginVM { Login = vm.Login });
 
         var identidade = await conta.MontarIdentidadeAsync(r.Valor);
+        if (!this.AplicarNoFormulario(identidade)) return View(new LoginVM { Login = vm.Login }); // inativado neste instante
         if (identidade.Valor.HasClaim(LabClaims.TrocarSenha, "1"))
         {
             await EntrarAsync(identidade.Valor);
@@ -46,9 +47,18 @@ public sealed class ContaController(ContaService conta, IEmpresaContexto context
         var r = await conta.TrocarSenhaAsync(UsuarioId, vm.SenhaAtual, vm.NovaSenha, vm.Confirmacao);
         if (!this.AplicarNoFormulario(r, "Senha alterada.")) return View(vm);
 
-        if (!vm.Obrigatoria) return RedirectToAction("Index", "Home");
+        if (!vm.Obrigatoria)
+        {
+            // a senha nova muda a impressão da claim (D-31): as outras sessões caem, esta recebe o cookie novo
+            var nova = await conta.MontarIdentidadeAsync(UsuarioId, contexto.EmpresaId);
+            if (nova.Sucesso) await EntrarAsync(nova.Valor);
+            else await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction("Index", "Home");
+        }
         // 1º acesso: segue para a escolha de empresa com a identidade já sem a troca pendente
-        return await EscolherOuEntrarAsync(UsuarioId, (await conta.MontarIdentidadeAsync(UsuarioId)).Valor);
+        var semEmpresa = await conta.MontarIdentidadeAsync(UsuarioId);
+        if (!semEmpresa.Sucesso) return await SairAsync();
+        return await EscolherOuEntrarAsync(UsuarioId, semEmpresa.Valor);
     }
 
     /// <summary>Escolha (após o login) ou troca de empresa (menu do topo) — sem pedir a senha de novo.</summary>
@@ -97,11 +107,18 @@ public sealed class ContaController(ContaService conta, IEmpresaContexto context
         if (disp.Empresas.Count == 1)
         {
             var r = await conta.MontarIdentidadeAsync(idUsuario, disp.Empresas[0].IdEmpresas);
+            if (!r.Sucesso) return await SairAsync(); // inativado ou sem acesso neste instante
             await EntrarAsync(r.Valor);
             return RedirectToAction("Index", "Home");
         }
         await EntrarAsync(semEmpresa);
         return RedirectToAction(nameof(Empresa));
+    }
+
+    private async Task<IActionResult> SairAsync()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return RedirectToAction(nameof(Login));
     }
 
     private Task EntrarAsync(ClaimsPrincipal principal) =>

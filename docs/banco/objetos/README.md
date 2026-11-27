@@ -4,7 +4,7 @@
 > Cada arquivo traz: finalidade, origem no legado, colunas, chaves, relacionamentos, triggers, quem usa, telas, processos, regras de negócio, cuidados no C# e o código SQL.
 > Legenda: 🔴 crítico · 🟠 importante · ⚪ normal.
 
-**Totais:** 59 tabelas · 10 views · 9 funções · 27 procedures · 48 triggers.
+**Totais:** 59 tabelas · 10 views · 9 funções · 27 procedures · 58 triggers.
 
 ## Tabelas
 
@@ -149,6 +149,16 @@
 | Tabela | Trigger | Momento | O que faz |
 |---|---|---|---|
 | [`EMPRESAS`](tabelas/EMPRESAS.md) | [`TG_EMPRESAS_AU`](triggers/TG_EMPRESAS_AU.md) | AFTER UPDATE | Espelha a identidade da empresa (razão social, fantasia, CNPJ, IE, IM, ativa) na entidade da empresa (`ID_ENTIDADES`). |
+| [`USUARIOS_EMPRESAS`](tabelas/USUARIOS_EMPRESAS.md) | [`TG_USUEMP_AI`](triggers/TG_USUEMP_AI.md) | AFTER INSERT | Vínculo com empresa incluído: soma 1 em `USUARIOS.CARIMBO_SEGURANCA` (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`USUARIOS_EMPRESAS`](tabelas/USUARIOS_EMPRESAS.md) | [`TG_USUEMP_AU`](triggers/TG_USUEMP_AU.md) | AFTER UPDATE | Vínculo alterado (situação, profissional, padrão): soma 1 no carimbo do usuário (antigo e novo) (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`USUARIOS_EMPRESAS`](tabelas/USUARIOS_EMPRESAS.md) | [`TG_USUEMP_AD`](triggers/TG_USUEMP_AD.md) | AFTER DELETE | Vínculo excluído (os perfis da empresa saem em cascata): soma 1 no carimbo do usuário (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`PERFIS`](tabelas/PERFIS.md) | [`TG_PERFIS_AU`](triggers/TG_PERFIS_AU.md) | AFTER UPDATE | Perfil ativado/inativado ou de outra empresa: soma 1 no carimbo de todos os usuários do perfil; nome e descrição não (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`PERFIS_PERMISSOES`](tabelas/PERFIS_PERMISSOES.md) | [`TG_PERFPERM_AI`](triggers/TG_PERFPERM_AI.md) | AFTER INSERT | Permissão dada ao perfil: soma 1 no carimbo de todos os usuários do perfil (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`PERFIS_PERMISSOES`](tabelas/PERFIS_PERMISSOES.md) | [`TG_PERFPERM_AU`](triggers/TG_PERFPERM_AU.md) | AFTER UPDATE | Permissão do perfil trocada: soma 1 no carimbo dos usuários dos perfis antigo e novo (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`PERFIS_PERMISSOES`](tabelas/PERFIS_PERMISSOES.md) | [`TG_PERFPERM_AD`](triggers/TG_PERFPERM_AD.md) | AFTER DELETE | Permissão retirada do perfil: soma 1 no carimbo de todos os usuários do perfil (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`USUARIOS_PERFIS`](tabelas/USUARIOS_PERFIS.md) | [`TG_USUPERF_AI`](triggers/TG_USUPERF_AI.md) | AFTER INSERT | Perfil dado ao usuário: soma 1 no carimbo (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`USUARIOS_PERFIS`](tabelas/USUARIOS_PERFIS.md) | [`TG_USUPERF_AU`](triggers/TG_USUPERF_AU.md) | AFTER UPDATE | Perfil do usuário trocado: soma 1 no carimbo do usuário (antigo e novo) (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
+| [`USUARIOS_PERFIS`](tabelas/USUARIOS_PERFIS.md) | [`TG_USUPERF_AD`](triggers/TG_USUPERF_AD.md) | AFTER DELETE | Perfil retirado do usuário: soma 1 no carimbo (D-31). O comando que dispara não pode ler `USUARIOS` (erro 1442). |
 | [`ENTIDADES`](tabelas/ENTIDADES.md) | [`TG_ENT_BI`](triggers/TG_ENT_BI.md) | BEFORE INSERT | Empresa usuária não coexiste com outro tipo de cadastro. |
 | [`ENTIDADES`](tabelas/ENTIDADES.md) | [`TG_ENT_BU`](triggers/TG_ENT_BU.md) | BEFORE UPDATE | Empresa usuária não coexiste com outro tipo e não deixa de ser empresa usuária enquanto `EMPRESAS` apontar para ela. |
 | [`ENTIDADES_ENDERECOS`](tabelas/ENTIDADES_ENDERECOS.md) | [`TG_ENTEND_BI`](triggers/TG_ENTEND_BI.md) | BEFORE INSERT | Endereço herda `ID_EMPRESAS` da entidade; um endereço ativo por tipo (`PR_CONFERIR_ENDERECO`). |

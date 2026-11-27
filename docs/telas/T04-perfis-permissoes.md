@@ -39,7 +39,7 @@ Substituir milhares de linhas de direito por componente por **perfis por empresa
 
 ## Regras
 - Permissões efetivas do usuário na empresa = **união** dos perfis ativos dele naquela empresa; `ADMIN_GLOBAL` ignora tudo.
-- Mudança de perfil vale no próximo login ou troca de empresa (as permissões vão para as claims).
+- Mudança de perfil (permissões ou situação) vale **na request seguinte** para quem já está no sistema, sem novo login: os triggers somam o carimbo de segurança dos usuários do perfil e a sessão recarrega as permissões (D-31, 26/11/2026).
 - Toda alteração grava `AUDITORIA`.
 - Nova tela no sistema = nova linha no `05_seed.sql` (o catálogo não é editável pela tela).
 
@@ -58,7 +58,7 @@ Testes: `tests/LabControl.Tests/PerfilServiceTests.cs`; roteiro SQL passo 1 (per
 - **Excluir**: recusado para perfil com usuários ("remova-o dos usuários antes ou inative").
 - **Copiar**: da empresa ativa; ADMIN_GLOBAL também de outras empresas ativas (o novo perfil nasce na empresa ativa).
 - **Perfis sugeridos**: `SP_INICIALIZAR_EMPRESA` → `PR_CRIAR_PERFIL` (RECEPÇÃO, ANALISTA, RESPONSÁVEL TÉCNICO, COMERCIAL com as permissões da tabela acima). Só cria se o perfil não existir: reinicializar a empresa não devolve permissão que ela retirou.
-- Mudança de perfil vale na próxima entrada ou troca de empresa (aviso ao gravar).
+- Mudança de perfil vale na hora, também para quem já está no sistema (D-31; aviso ao gravar: "Perfil gravado. As permissões novas já valem para os usuários do perfil, inclusive para quem está no sistema.").
 
 **Status:** ✅ concluída na tarefa 1.4 (19/10/2026).
 

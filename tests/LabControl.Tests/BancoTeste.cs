@@ -88,8 +88,11 @@ public static class BancoTeste
     }
 
     // COD_EMPRESA é VARCHAR(3) único: 36³ combinações (o banco de testes é novo a cada execução)
+    // nunca começa com "T": os códigos fixos dos testes (TA1, TB1, T99) não podem ser sorteados (o "TB1" sorteado
+    // derrubava o MultiempresaTests de vez em quando — 26/11/2026)
     private static string CodigoAleatorio() =>
-        new(Enumerable.Range(0, 3).Select(_ => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[RandomNumberGenerator.GetInt32(36)]).ToArray());
+        "ABCDEFGHIJKLMNOPQRSUVWXYZ0123456789"[RandomNumberGenerator.GetInt32(35)]
+        + new string(Enumerable.Range(0, 2).Select(_ => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[RandomNumberGenerator.GetInt32(36)]).ToArray());
 
     private static async Task PrepararAsync()
     {

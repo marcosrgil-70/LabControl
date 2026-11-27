@@ -26,6 +26,8 @@ public partial class Usuario
     public DateTime? UltimoAcesso { get; set; }
     /// <summary><c>ID_EMPRESAS_ULTIMA</c> — Última empresa usada (pré-seleção no login)</summary>
     public int? IdEmpresasUltima { get; set; }
+    /// <summary><c>CARIMBO_SEGURANCA</c> — Somado pelos triggers quando mudam vínculos, perfis ou permissões do usuário: a sessão aberta recarrega as permissões (D-31) · Calculada pelo banco (trigger/default): não é enviada; relida após gravar.</summary>
+    public int CarimboSeguranca { get; set; }
     /// <summary><c>USUCOD_LEGADO</c> — USUARIO.USUCOD do Firebird</summary>
     public int? UsucodLegado { get; set; }
     /// <summary><c>CRIADO_EM</c> — Preenchida pelo banco na inclusão.</summary>

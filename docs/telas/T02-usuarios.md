@@ -37,7 +37,7 @@
 |---|---|
 | Incluir | gera senha provisória forte, exibida **uma vez** (copiar), `TROCAR_SENHA = 1` |
 | Alterar | dados + grid de empresas/perfis/profissional |
-| Resetar senha | nova senha provisória exibida uma vez; zera tentativas e bloqueio; grava `AUDITORIA` |
+| Resetar senha | nova senha provisória exibida uma vez; zera tentativas e bloqueio; grava `AUDITORIA`; **encerra as sessões abertas** do usuário (D-31) |
 | Desbloquear | `TENTATIVAS_FALHAS = 0`, `BLOQUEADO_ATE = NULL` |
 | Inativar | preferido em vez de excluir |
 | Excluir | só se o usuário nunca gravou nada (`CRIADO_POR`/`ALTERADO_POR` em qualquer tabela, `AUDITORIA`); senão inativar |

@@ -40,13 +40,18 @@ public sealed class VinculoUsuarioProfissionalService(LabDbContext db, IEmpresaC
     /// <summary>Grava o vínculo (T13). O usuário já precisa ter acesso à empresa (linha em USUARIOS_EMPRESAS).</summary>
     public async Task<Resultado> VincularAsync(int idUsuario, int idEmpresa, int? idProfissional)
     {
+        // usuário antes do vínculo (D-31, Infra/TravaUsuarios.cs); sem transação de quem chama, abre a própria
+        await using var tx = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync() : null;
+        await TravaUsuarios.TravarAsync(db, idUsuario);
         var vinculo = await db.UsuariosEmpresas.SingleOrDefaultAsync(v => v.IdUsuarios == idUsuario && v.IdEmpresas == idEmpresa);
         if (vinculo is null) return Resultado.Erro("O usuário não tem acesso a esta empresa.");
         var ok = await ValidarAsync(idUsuario, idEmpresa, idProfissional);
         if (!ok.Sucesso) return ok;
         vinculo.IdEntidadesFunc = idProfissional;
         var r = await ErrosMySql.CapturarAsync(() => db.SaveChangesAsync()); // UQ_USUEMP_FUNC continua valendo (concorrência)
-        return r.Sucesso ? Resultado.Ok() : r.Falha;
+        if (!r.Sucesso) return r.Falha;
+        if (tx is not null) await tx.CommitAsync();
+        return Resultado.Ok();
     }
 
     private IQueryable<Models.VwProfissional> Profissionais(int idEmpresa)
